@@ -78,6 +78,26 @@ El informe HTML incluye:
 
 ---
 
+## Caso real auditado
+
+**Proyecto:** [`cxalem/tx-indexer`](https://github.com/cxalem/tx-indexer)
+344 archivos JS/TS/TSX — 50.027 líneas de código
+
+| Herramienta | Resultado |
+|---|---|
+| Semgrep | 4 hallazgos (env vars sin validar) |
+| ESLint | 0 hallazgos de seguridad (523 avisos de calidad descartados) |
+| njsscan | 0 hallazgos |
+| npm audit | 0 vulnerabilidades |
+| Snyk | 0 vulnerabilidades |
+| retire.js | 0 librerías vulnerables |
+| Nuclei | 0 vulnerabilidades en producción |
+| Gitleaks | **7 secretos reales en historial git** ← hallazgo crítico |
+
+**Conclusión:** API keys de Helius, CoinGecko y Jupiter expuestas en historial de commits. Rotación inmediata recomendada.
+
+---
+
 ## Documentación completa
 
 Ver [MANUAL.md](MANUAL.md) para documentación detallada: reglas Semgrep, configuración ESLint, templates Nuclei, ejemplos reales y historial de versiones.
