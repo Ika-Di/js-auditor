@@ -1,0 +1,29 @@
+{
+  "name": "js-auditor",
+  "version": "1.7.0",
+  "description": "Automated security auditing tool for JavaScript/TypeScript projects — 8 tools, 4 phases, HTML report",
+  "author": "ZeroX <zerox.sec@proton.me>",
+  "license": "MIT",
+  "keywords": [
+    "security",
+    "audit",
+    "javascript",
+    "typescript",
+    "sast",
+    "dast",
+    "sca",
+    "gitleaks",
+    "semgrep",
+    "nuclei",
+    "pentest"
+  ],
+  "scripts": {
+    "audit": "python3 auditor.py"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.0.2",
+    "eslint-plugin-security": "^4.0.0",
+    "retire": "^5.4.2"
+  }
+}

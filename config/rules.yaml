@@ -1,0 +1,123 @@
+rules:
+  # ─── SQL INJECTION ────────────────────────────────────────────────────────
+  - id: sql-injection-inline
+    pattern-either:
+      - pattern: $DB.query("..." + $INPUT)
+      - pattern: $DB.query(`...${$INPUT}...`)
+      - pattern: $DB.execute("..." + $INPUT)
+    message: "SQL Injection: concatenación directa de datos en consulta SQL. Usa consultas parametrizadas."
+    languages: [javascript, typescript]
+    severity: ERROR
+
+  - id: sql-injection-variable
+    patterns:
+      - pattern-either:
+          - pattern: const $QUERY = "..." + $INPUT
+          - pattern: var $QUERY = "..." + $INPUT
+          - pattern: let $QUERY = "..." + $INPUT
+          - pattern: $QUERY = "..." + $INPUT
+      - metavariable-regex:
+          metavariable: $QUERY
+          regex: (?i).*(query|sql|stmt|statement|cmd|command).*
+    message: "SQL Injection: concatenación de strings en variable de consulta '$QUERY'. Usa parámetros preparados."
+    languages: [javascript, typescript]
+    severity: ERROR
+
+  # ─── HARDCODED SECRETS ────────────────────────────────────────────────────
+  - id: hardcoded-password
+    patterns:
+      - pattern-either:
+          - pattern: const $VAR = "..."
+          - pattern: var $VAR = "..."
+          - pattern: let $VAR = "..."
+      - metavariable-regex:
+          metavariable: $VAR
+          regex: (?i).*(password|passwd|pwd|db_pass|database_password|user_password).*
+    message: "Contraseña hardcodeada en variable '$VAR'. Usa variables de entorno."
+    languages: [javascript, typescript]
+    severity: ERROR
+
+  - id: hardcoded-api-key
+    patterns:
+      - pattern-either:
+          - pattern: const $VAR = "..."
+          - pattern: var $VAR = "..."
+          - pattern: let $VAR = "..."
+      - metavariable-regex:
+          metavariable: $VAR
+          regex: (?i).*(api_key|apikey|api_secret|secret_key|secret_token|private_key|auth_token|access_token|client_secret).*
+    message: "API Key o secret hardcodeado en variable '$VAR'. Usa variables de entorno."
+    languages: [javascript, typescript]
+    severity: ERROR
+
+  # ─── XSS ──────────────────────────────────────────────────────────────────
+  - id: xss-innerhtml
+    pattern: $EL.innerHTML = $INPUT
+    message: "XSS: asignación directa a innerHTML sin sanitizar. Usa textContent o DOMPurify."
+    languages: [javascript, typescript]
+    severity: ERROR
+
+  - id: xss-document-write
+    pattern: document.write($INPUT)
+    message: "XSS: document.write() con datos sin sanitizar. Evita su uso."
+    languages: [javascript, typescript]
+    severity: ERROR
+
+  # ─── EVAL PELIGROSO ────────────────────────────────────────────────────────
+  - id: eval-danger
+    pattern-either:
+      - pattern: eval("...")
+      - patterns:
+          - pattern: eval($VAR)
+          - metavariable-regex:
+              metavariable: $VAR
+              regex: (?i)^(input|data|cmd|command|code|expr|expression|script|payload|user_input|userInput|req_body|reqBody|body|src|source)$
+    message: "eval() con dato potencialmente peligroso — permite ejecución de código arbitrario."
+    languages: [javascript, typescript]
+    severity: WARNING
+
+  - id: settimeout-danger
+    pattern-either:
+      - pattern: setTimeout("...", ...)
+      - patterns:
+          - pattern: setTimeout($VAR, ...)
+          - metavariable-regex:
+              metavariable: $VAR
+              regex: (?i)^(input|data|cmd|command|code|expr|expression|script|payload|user_input|userInput|req_body|reqBody|body|src|source)$
+    message: "setTimeout() con string o variable de entrada — equivalente a eval(). Usa una función en su lugar."
+    languages: [javascript, typescript]
+    severity: WARNING
+
+  - id: new-function-danger
+    pattern-either:
+      - pattern: new Function("...")
+      - patterns:
+          - pattern: new Function($VAR)
+          - metavariable-regex:
+              metavariable: $VAR
+              regex: (?i)^(input|data|cmd|command|code|expr|expression|script|payload|user_input|userInput|req_body|reqBody|body|src|source)$
+    message: "new Function() con dato peligroso — equivalente a eval(). Evita su uso."
+    languages: [javascript, typescript]
+    severity: WARNING
+
+  # ─── CONSOLE.LOG CON SECRETS ──────────────────────────────────────────────
+  - id: console-log-secret
+    patterns:
+      - pattern: console.log(..., $VAR, ...)
+      - metavariable-regex:
+          metavariable: $VAR
+          regex: (?i).*(password|passwd|secret|api_key|private_key|credential).*
+    message: "Posible exposición de datos sensibles en console.log."
+    languages: [javascript, typescript]
+    severity: WARNING
+
+  # ─── ENV SIN VALIDAR (solo las críticas) ──────────────────────────────────
+  - id: env-secret-without-validation
+    patterns:
+      - pattern: process.env.$VAR
+      - metavariable-regex:
+          metavariable: $VAR
+          regex: (?i).*(password|secret|api_key|private_key|credential|auth).*
+    message: "Variable de entorno sensible '$VAR' usada sin validar si existe."
+    languages: [javascript, typescript]
+    severity: INFO

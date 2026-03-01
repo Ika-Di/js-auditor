@@ -1,0 +1,25 @@
+# Dependencias Node.js
+node_modules/
+
+# Informes generados (no se suben — contienen datos de clientes)
+reports/
+
+# Proyectos a auditar (no se suben — son código de clientes)
+targets/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Entorno
+.env
+.env.local
+
+# VS Code (settings propios del desarrollador se excluyen si se prefiere)
+# .vscode/
+
+# OS
+.DS_Store
+Thumbs.db
